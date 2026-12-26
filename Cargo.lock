@@ -4122,7 +4122,7 @@ dependencies = [
 
 [[package]]
 name = "paginator-actix"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "actix-web",
  "futures-util",
@@ -4135,7 +4135,7 @@ dependencies = [
 
 [[package]]
 name = "paginator-axum"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -4173,7 +4173,7 @@ dependencies = [
 
 [[package]]
 name = "paginator-rocket"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "paginator-rs",
  "paginator-utils",
@@ -4185,7 +4185,7 @@ dependencies = [
 
 [[package]]
 name = "paginator-rs"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "paginator-utils",
  "serde",
@@ -4194,7 +4194,7 @@ dependencies = [
 
 [[package]]
 name = "paginator-sea-orm"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "async-trait",
  "paginator-rs",
@@ -4207,7 +4207,7 @@ dependencies = [
 
 [[package]]
 name = "paginator-sqlx"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "paginator-rs",
  "paginator-utils",
@@ -4218,7 +4218,7 @@ dependencies = [
 
 [[package]]
 name = "paginator-surrealdb"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "async-trait",
  "paginator-rs",
@@ -4231,7 +4231,7 @@ dependencies = [
 
 [[package]]
 name = "paginator-utils"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "base64 0.22.1",
  "serde",
@@ -4240,7 +4240,7 @@ dependencies = [
 
 [[package]]
 name = "paginator-zod"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "paginator-rs",
  "paginator-utils",
