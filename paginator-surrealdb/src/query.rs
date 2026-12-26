@@ -4,7 +4,32 @@ use paginator_rs::{
     SortDirection,
 };
 use serde::{de::DeserializeOwned, Serialize};
-use surrealdb::{Connection, Surreal};
+use surrealdb::{Connection, IndexedResults, Surreal};
+
+/// Take the rows of statement `index` and deserialize them with serde.
+///
+/// SurrealDB 3 and later only decode into types that implement `SurrealValue`.
+/// Going through `surrealdb::types::Value` and JSON keeps the plain
+/// `serde::Deserialize` bound for callers.
+fn take_rows<T: DeserializeOwned>(
+    response: &mut IndexedResults,
+    index: usize,
+) -> Result<Vec<T>, PaginatorError> {
+    let value: surrealdb::types::Value = response
+        .take(index)
+        .map_err(|e| PaginatorError::Custom(format!("Failed to extract results: {}", e)))?;
+    let rows = match value.into_json_value() {
+        serde_json::Value::Null => Vec::new(),
+        serde_json::Value::Array(items) => items,
+        single => vec![single],
+    };
+    rows.into_iter()
+        .map(|row| {
+            serde_json::from_value(row)
+                .map_err(|e| PaginatorError::Custom(format!("Failed to decode row: {}", e)))
+        })
+        .collect()
+}
 
 /// Safely escapes a string value for use in SurrealQL queries.
 /// This replaces single quotes and backslashes to prevent injection.
@@ -76,12 +101,11 @@ where
         // Without GROUP ALL, `count()` yields one row per record.
         count_query.push_str(" GROUP ALL");
 
-        let count_result: Vec<CountResult> = db
+        let mut count_response = db
             .query(&count_query)
             .await
-            .map_err(|e| PaginatorError::Custom(format!("Count query failed: {}", e)))?
-            .take(0)
-            .map_err(|e| PaginatorError::Custom(format!("Failed to extract count: {}", e)))?;
+            .map_err(|e| PaginatorError::Custom(format!("Count query failed: {}", e)))?;
+        let count_result: Vec<CountResult> = take_rows(&mut count_response, 0)?;
 
         // An empty result set produces no group at all.
         Some(count_result.first().map(|r| r.count as u32).unwrap_or(0))
@@ -130,12 +154,11 @@ where
     let limit = params.limit() + u32::from(probe);
     paginated_query.push_str(&format!(" LIMIT {} START {}", limit, params.offset()));
 
-    let mut data: Vec<T> = db
+    let mut response = db
         .query(&paginated_query)
         .await
-        .map_err(|e| PaginatorError::Custom(format!("Paginated query failed: {}", e)))?
-        .take(0)
-        .map_err(|e| PaginatorError::Custom(format!("Failed to extract results: {}", e)))?;
+        .map_err(|e| PaginatorError::Custom(format!("Paginated query failed: {}", e)))?;
+    let mut data: Vec<T> = take_rows(&mut response, 0)?;
 
     let meta = if let Some(ref plan) = plan {
         PaginatorResponseMeta::from_cursor_page(&mut data, params, plan, total)

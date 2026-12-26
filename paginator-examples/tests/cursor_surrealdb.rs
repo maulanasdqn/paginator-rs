@@ -15,13 +15,16 @@ async fn db() -> Surreal<Db> {
     let db = Surreal::new::<Mem>(()).await.unwrap();
     db.use_ns("test").use_db("test").await.unwrap();
     for n in 1..=10 {
-        let _: Option<Item> = db
-            .create("items")
-            .content(Item {
-                n,
-                name: format!("item{:02}", n),
-            })
+        let row = serde_json::to_value(Item {
+            n,
+            name: format!("item{:02}", n),
+        })
+        .unwrap();
+        db.query("CREATE items CONTENT $row")
+            .bind(serde_json::json!({ "row": row }))
             .await
+            .unwrap()
+            .check()
             .unwrap();
     }
     db

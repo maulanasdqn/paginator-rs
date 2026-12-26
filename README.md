@@ -19,7 +19,7 @@ Modular Rust pagination library with database and web framework integrations.
 | `paginator-utils` | Shared types (params, response, metadata) |
 | `paginator-sqlx` | SQLx (PostgreSQL, MySQL, SQLite) |
 | `paginator-sea-orm` | SeaORM |
-| `paginator-surrealdb` | SurrealDB |
+| `paginator-surrealdb` | SurrealDB 4 |
 | `paginator-axum` | Axum extractors and responses |
 | `paginator-rocket` | Rocket guards and responders |
 | `paginator-actix` | Actix-web extractors and responders |

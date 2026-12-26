@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `PaginatorResponse` and `PaginatorResponseMeta` derive `Clone` and `PartialEq`,
+  and the meta also derives `Eq`. UI frameworks such as Dioxus and Leptos need
+  these traits for component props and signals.
+
+### Changed
+
+- **Breaking:** `paginator-surrealdb` depends on `surrealdb` 4.1 instead of 2.1.
+  - Rows are read as `surrealdb::types::Value` and decoded with serde, so `T`
+    still only needs `serde::Deserialize`, not the new `SurrealValue` trait.
+  - The `kv-rocksdb` feature is replaced by `kv-surrealkv`, because SurrealDB 4
+    has no RocksDB engine in the SDK.
+  - SurrealDB 4 returns an error for a table that does not exist. SurrealDB 2
+    returned no rows. Define the table before you paginate an empty table.
+- `paginator-surrealdb` has tests against the in-memory engine. Run them with
+  `cargo test -p paginator-surrealdb --features kv-mem`.
+
 ## [0.4.0] - 2026-09-07
 
 ### Fixed
