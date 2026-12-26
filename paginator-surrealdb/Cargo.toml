@@ -15,7 +15,7 @@ paginator-rs = { path = "../paginator-rs", version = "0.4.0" }
 paginator-utils = { path = "../paginator-utils", version = "0.4.0" }
 serde = { workspace = true }
 serde_json = { workspace = true }
-surrealdb = { version = "2.1", default-features = false }
+surrealdb = { version = "4.1", default-features = false }
 async-trait = "0.1"
 
 [features]
@@ -23,7 +23,7 @@ default = []
 protocol-ws = ["surrealdb/protocol-ws"]
 protocol-http = ["surrealdb/protocol-http"]
 kv-mem = ["surrealdb/kv-mem"]
-kv-rocksdb = ["surrealdb/kv-rocksdb"]
+kv-surrealkv = ["surrealdb/kv-surrealkv"]
 
 [dev-dependencies]
 tokio = { version = "1", features = ["full"] }

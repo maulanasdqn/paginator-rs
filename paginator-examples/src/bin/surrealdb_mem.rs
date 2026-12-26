@@ -27,15 +27,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         ("Alice Brown", "alice@brown.com", 45, false),
         ("Charlie Davis", "charlie@davis.com", 52, true),
     ] {
-        let _: Option<User> = db
-            .create("users")
-            .content(User {
-                name: name.to_string(),
-                email: email.to_string(),
-                age,
-                active,
-            })
-            .await?;
+        // SurrealDB 4 only binds `SurrealValue` types, and `serde_json::Value` is one.
+        let row = serde_json::to_value(User {
+            name: name.to_string(),
+            email: email.to_string(),
+            age,
+            active,
+        })?;
+        db.query("CREATE users CONTENT $row")
+            .bind(serde_json::json!({ "row": row }))
+            .await?
+            .check()?;
     }
 
     println!("=== Raw query ===");
