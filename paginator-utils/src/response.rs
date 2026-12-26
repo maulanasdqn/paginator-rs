@@ -2,7 +2,7 @@ use crate::cursor::{Cursor, CursorDirection, KeysetPlan};
 use crate::params::PaginationParams;
 use serde::{Deserialize, Serialize};
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct PaginatorResponse<T> {
     pub data: Vec<T>,
     pub meta: PaginatorResponseMeta,
@@ -37,7 +37,7 @@ impl<T: Serialize> PaginatorResponse<T> {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct PaginatorResponseMeta {
     pub page: u32,
     pub per_page: u32,
@@ -407,5 +407,20 @@ mod tests {
         .with_cursors("id");
         assert_eq!(response.meta.next_cursor.as_deref(), Some("keep"));
         assert!(response.meta.prev_cursor.is_some());
+    }
+
+    #[test]
+    fn response_can_be_cloned_and_compared() {
+        let response = PaginatorResponse {
+            data: vec![Row { id: 1 }, Row { id: 2 }],
+            meta: PaginatorResponseMeta::new(1, 2, 5),
+        };
+        let copy = response.clone();
+        assert_eq!(copy, response);
+
+        let mut other = copy.clone();
+        other.meta.page = 2;
+        assert_ne!(other, response);
+        assert_ne!(other.meta, response.meta);
     }
 }
